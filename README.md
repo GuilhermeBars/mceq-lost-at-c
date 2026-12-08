@@ -4,6 +4,8 @@ Repositório de reprodutibilidade do projeto final da disciplina **MCEQ 12576 �
 
 **Equipe:** Felipe Granziol, Guilherme Bars e Henrique Gambin.
 
+**Vídeo de apresentação:** <https://www.youtube.com/watch?v=NlsEIFze9EI> (9:54)
+
 Reanalisamos os dados públicos do estudo com usuários de Sandoval et al., *Lost at C: A User Study on the Security Implications of Large Language Model Code Assistants* (USENIX Security 2023).
 
 ## Pergunta de pesquisa
