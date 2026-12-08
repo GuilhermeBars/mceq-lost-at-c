@@ -11,7 +11,7 @@ Versão   : 0.2 (2023-03-07)
 Licença  : cc-by-sa-4.0
 Arquivo  : llm-user-study-for-security-data-full.zip (4,632,348 bytes)
 md5 Zenodo / esperado: b7d13622ca1c83ec4401c68e4cb7b7a9 / b7d13622ca1c83ec4401c68e4cb7b7a9
-Baixando ZIP...
+ZIP já presente em dados/brutos/ com md5 correto: download pulado.
 md5 local: b7d13622ca1c83ec4401c68e4cb7b7a9 -> OK
 Extraído em: dados/brutos/llm-user-study-for-security-data-full
 

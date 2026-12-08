@@ -1,6 +1,6 @@
 # Reanálise do experimento "Lost at C": assistente de IA e densidade de defeitos
 
-Repositório de reprodutibilidade do projeto final de **Metodologia Científica e Estatística (MCEQ)** da PUC-Campinas.
+Repositório de reprodutibilidade do projeto final da disciplina **MCEQ 12576 – Métodos de Computação Experimental e Quantitativa** (Engenharia de Software, PUC-Campinas), ministrada pelos profs. Wemerson D. Parreira e Leonardo N. Ferreira.
 
 **Equipe:** Felipe Granziol, Guilherme Bars e Henrique Gambin.
 
@@ -8,7 +8,7 @@ Reanalisamos os dados públicos do estudo com usuários de Sandoval et al., *Los
 
 ## Pergunta de pesquisa
 
-O grupo que programou com um assistente de IA no estilo Copilot (**B**) tem densidade de defeitos (**defeitos por mil linhas de código, defeitos/KLOC**) diferente da do grupo que programou sem assistente (**A**)?
+Um assistente de IA no estilo Copilot (Codex, `code-cushman-001`) muda a densidade de defeitos (**defeitos por mil linhas de código, defeitos/KLOC**) do código C entregue por estudantes? Em outras palavras: o grupo que programou com o assistente (**B**) difere do grupo que programou sem ele (**A**)?
 
 - **H0:** μB = μA
 - **H1:** μB ≠ μA (bilateral)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Reanálise do experimento "Lost at C" (Sandoval et al., USENIX Security 2023).
-Projeto final de MCEQ — PUC-Campinas.
+Projeto final de MCEQ 12576 (Métodos de Computação Experimental e Quantitativa) — PUC-Campinas.
 Equipe: Felipe Granziol, Guilherme Bars e Henrique Gambin.
 
 Pergunta: o grupo com assistente de IA estilo Copilot (B) tem densidade de
