@@ -1,0 +1,124 @@
+Reanálise 'Lost at C' (Sandoval et al., USENIX Security 2023) — MCEQ PUC-Campinas
+Python 3.9.6 | pandas 2.2.3 | numpy 2.0.2 | scipy 1.13.1 | statsmodels 0.14.4 | matplotlib 3.9.4 | requests 2.32.3
+
+========================================================================
+1. DADOS DE ORIGEM (Zenodo)
+========================================================================
+Registro : https://zenodo.org/records/7708658
+DOI      : 10.5281/zenodo.7708658
+Título   : Lost at C: Data from the Security-focused User Study
+Versão   : 0.2 (2023-03-07)
+Licença  : cc-by-sa-4.0
+Arquivo  : llm-user-study-for-security-data-full.zip (4,632,348 bytes)
+md5 Zenodo / esperado: b7d13622ca1c83ec4401c68e4cb7b7a9 / b7d13622ca1c83ec4401c68e4cb7b7a9
+Baixando ZIP...
+md5 local: b7d13622ca1c83ec4401c68e4cb7b7a9 -> OK
+Extraído em: dados/brutos/llm-user-study-for-security-data-full
+
+========================================================================
+2–5. LEITURA, LIMPEZA E JUNÇÃO
+========================================================================
+bugs_per_loc_compiled.csv: 60 linhas, colunas ['Group', 'UUID', 'Bugs per LoC']
+Valores únicos de Group (antes de mapear):
+  'Assisted': 29
+  'Control': 26
+  'Autopilot': 5
+Excluído 'Autopilot': 5 linhas -> restam 55 participantes
+Mapeamento: 'Control' -> A (sem assistente, n = 26); 'Assisted' -> B (com assistente, n = 29)
+histogram_data_study.csv: 58 linhas, colunas ['AUDIT ID', 'Study', 'Used in study', 'UG_PG', 'duration']
+Casamento UUID -> AUDIT ID: exato 55/55; após strip/minúsculas 55/55
+Conferência Group x Study (Active = com assistente):
+  Study     Active  Deactive
+  Group                     
+  Assisted      29         0
+  Control        0        26
+Nível (UG_PG) por grupo:
+  UG_PG  PG  UG  UNKNOWN
+  grupo                 
+  A      10  15        1
+  B      11  17        1
+Nível desconhecido: 2 participantes (saem só da análise da moderadora; N moderadora = 53)
+CSV limpo gravado em dados/limpos/lost_at_c_limpo.csv (55 linhas)
+
+========================================================================
+6. DESCRITIVA (defeitos/KLOC)
+========================================================================
+Grupo                    n    Média      DP     EP  Mediana      Q1      Q3     IQR     Mín     Máx
+A: sem assistente       26   135.75   49.52   9.71   145.45  116.62  167.65   51.03   18.18  216.22
+B: com assistente       29   138.93   43.09   8.00   133.00  110.13  154.23   44.10   22.22  236.11
+(DP amostral, ddof = 1; quartis por interpolação linear, padrão do numpy)
+
+========================================================================
+7. PRESSUPOSTOS
+========================================================================
+Shapiro-Wilk grupo A: W = 0.9437, p = 0.1646
+Shapiro-Wilk grupo B: W = 0.9409, p = 0.1060
+Levene (center='median', Brown-Forsythe, padrão do scipy): W = 0.6233, p = 0.4333
+Levene (center='mean', versão original): W = 0.6757, p = 0.4148
+
+========================================================================
+8. TESTE PRINCIPAL: t DE WELCH (bilateral)
+========================================================================
+t = 0.2529, gl (Welch–Satterthwaite) = 49.9227, p = 0.8014
+Decisão (alpha = 0.05): não rejeita H0
+(ordem B − A: t > 0 significa média de B maior)
+
+========================================================================
+9. DIFERENÇA DE MÉDIAS B − A (IC 95%, gl de Welch)
+========================================================================
+Diferença = 3.1827 defeitos/KLOC; EP = 12.5827; t crítico = 2.0086
+IC 95% = [-22.0913; 28.4567]
+
+========================================================================
+10. TAMANHO DE EFEITO: g DE HEDGES (IC 95%)
+========================================================================
+DP combinado = 46.2319; d de Cohen = 0.0688; correção J = 0.9858
+g = 0.0679; EP = 0.2702; IC 95% = [-0.4616; 0.5974]
+(IC por aproximação normal: EP = sqrt((nA+nB)/(nA·nB) + g²/(2(nA+nB))))
+
+========================================================================
+11. ALTERNATIVO NÃO PARAMÉTRICO: MANN-WHITNEY U (bilateral)
+========================================================================
+U (grupo B) = 363.0; U (grupo A) = 391.0; min(U) = 363.0
+p = 0.8200
+Correlação rank-biserial r = 2·U_B/(nA·nB) − 1 = -0.0371
+(convenção: r > 0 indica que B tende a ter valores maiores que A; r = P(B > A) − P(B < A))
+
+========================================================================
+12. MODERADORA: ANOVA 2 FATORES (tratamento × nível, com interação)
+========================================================================
+N = 53 (excluídos 2 com nível desconhecido)
+Médias por célula:
+  graduacao  A: n = 15, média = 144.03, DP = 34.71
+  graduacao  B: n = 17, média = 140.16, DP = 30.20
+  pos        A: n = 10, média = 132.46, DP = 62.32
+  pos        B: n = 11, média = 137.05, DP = 61.10
+Tipo II (principal; desbalanceado, efeitos principais ajustados um pelo outro):
+                         sum_sq      df      F  PR(>F)
+  C(grupo)               3.5549  1.0000 0.0017  0.9675
+  C(nivel)             642.1308  1.0000 0.3033  0.5843
+  C(grupo):C(nivel)    226.2633  1.0000 0.1069  0.7451
+  Residual          103742.6716 49.0000    NaN     NaN
+Tipo I (sequencial, padrão do anova_lm), para transparência:
+                         df      sum_sq   mean_sq      F  PR(>F)
+  C(grupo)           1.0000      2.8926    2.8926 0.0014  0.9707
+  C(nivel)           1.0000    642.1308  642.1308 0.3033  0.5843
+  C(grupo):C(nivel)  1.0000    226.2633  226.2633 0.1069  0.7451
+  Residual          49.0000 103742.6716 2117.1974    NaN     NaN
+Tipo III (contrastes soma-zero), para transparência:
+                                   sum_sq      df        F  PR(>F)
+  Intercept                   968968.6320  1.0000 457.6657  0.0000
+  C(grupo, Sum)                    1.6012  1.0000   0.0008  0.9782
+  C(nivel, Sum)                  681.6824  1.0000   0.3220  0.5730
+  C(grupo, Sum):C(nivel, Sum)    226.2633  1.0000   0.1069  0.7451
+  Residual                    103742.6716 49.0000      NaN     NaN
+
+========================================================================
+13. ANÁLISE DE PODER (sensibilidade)
+========================================================================
+Menor d detectável com nA = 26, nB = 29, alpha = 0.05 bilateral, poder = 80%: d = 0.7707
+
+========================================================================
+14. FIGURA 1
+========================================================================
+Figura salva em resultados/figura1.png (300 dpi, semente 2026)

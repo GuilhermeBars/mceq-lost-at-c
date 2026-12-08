@@ -1,0 +1,11 @@
+# Base original: baixada do Zenodo por analise.py (não versionar)
+dados/brutos/
+
+# Ambiente Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Sistema
+.DS_Store
