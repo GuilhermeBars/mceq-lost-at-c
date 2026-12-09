@@ -62,6 +62,7 @@ COR_B = "#B5651D"  # laranja-terra
 
 # Tudo que é impresso também vai para resultados/resultados.txt
 _linhas = []
+INFO = {}  # contagens da limpeza, usadas por quem importa este módulo
 
 
 def out(texto=""):
@@ -209,6 +210,10 @@ def etapa_leitura(pasta):
     out(f"Casamento UUID -> AUDIT ID: exato {exato}/{len(df)}; "
         f"após strip/minúsculas {normalizado}/{len(df)}")
     assert exato == len(df), "Nem todo UUID tem AUDIT ID correspondente"
+    n_humanos = int(hist["Study"].isin(["Active", "Deactive"]).sum())
+    sem_codigo = n_humanos - len(df)
+    out(f"Participantes humanos registrados no estudo: {n_humanos}; com código compilado "
+        f"na base: {len(df)}; sem código no arquivo: {sem_codigo}")
 
     df = df.merge(hist[["AUDIT ID", "Study", "UG_PG"]],
                   left_on="UUID", right_on="AUDIT ID", how="left", validate="one_to_one")
@@ -224,6 +229,10 @@ def etapa_leitura(pasta):
     n_desc = int(df["nivel"].isna().sum())
     out(f"Nível desconhecido: {n_desc} participantes (saem só da análise da moderadora; "
         f"N moderadora = {len(df) - n_desc})")
+
+    INFO.update(n_linhas=int(bugs.shape[0]), n_autopilot=n_auto, n_A=nA, n_B=nB,
+                n_humanos=n_humanos, sem_codigo=sem_codigo, n_nivel_desconhecido=n_desc,
+                n_moderadora=len(df) - n_desc)
 
     limpo = df[["UUID", "Group", "grupo", "Bugs per LoC", "defeitos_kloc", "UG_PG", "nivel"]]
     limpo = limpo.sort_values(["grupo", "UUID"]).reset_index(drop=True)
@@ -370,6 +379,11 @@ def analise(df):
     R["poder_d"] = d_min
     out(f"Menor d detectável com nA = {nA}, nB = {nB}, alpha = {ALPHA} bilateral, "
         f"poder = {PODER:.0%}: d = {d_min:.4f}")
+    n_d05 = TTestIndPower().solve_power(effect_size=0.5, nobs1=None, ratio=1.0,
+                                        alpha=ALPHA, power=PODER, alternative="two-sided")
+    R["n_d05"] = n_d05
+    out(f"n por grupo (grupos iguais) para detectar d = 0,5 com o mesmo alpha e poder: "
+        f"{n_d05:.2f} -> {int(np.ceil(n_d05))}")
     return R, a, b
 
 
@@ -377,41 +391,40 @@ def analise(df):
 # 14. Figura
 # --------------------------------------------------------------------------
 def figura(a, b):
+    """Figura 1 do artigo (mesmo desenho e proporção usados no PDF)."""
     secao("14. FIGURA 1")
     rng = np.random.default_rng(SEMENTE)
-    fig, ax = plt.subplots(figsize=(6.5, 5.5))
+    fig, ax = plt.subplots(figsize=(5.0, 3.33))       # tamanho/proporção da figura no artigo
     dados, cores, pos = [a, b], [COR_A, COR_B], [1, 2]
 
-    bp = ax.boxplot(dados, positions=pos, widths=0.45, patch_artist=True,
-                    showfliers=False, medianprops=dict(color="black", linewidth=1.6))
-    for caixa, cor in zip(bp["boxes"], cores):
-        caixa.set_facecolor(cor)
-        caixa.set_alpha(0.35)
-        caixa.set_edgecolor("#333333")
+    ax.boxplot(dados, positions=pos, widths=0.45, showfliers=False,
+               boxprops=dict(color="#444444", linewidth=1.1),
+               whiskerprops=dict(color="#444444", linewidth=1.1),
+               capprops=dict(color="#444444", linewidth=1.1),
+               medianprops=dict(color="black", linewidth=1.8))
 
     for x, p, cor in zip(dados, pos, cores):
         jitter = rng.uniform(-0.12, 0.12, size=len(x))
-        ax.scatter(p + jitter, x, s=22, color=cor, edgecolor="#333333",
-                   linewidth=0.5, alpha=0.9, zorder=3)
+        ax.scatter(p + jitter, x, s=20, color=cor, alpha=0.85, linewidths=0, zorder=3)
         lo, hi = ic_media(x)
-        ax.errorbar(p + 0.36, x.mean(), yerr=[[x.mean() - lo], [hi - x.mean()]],
-                    fmt="D", color=cor, markeredgecolor="#333333", markersize=8,
-                    ecolor="#333333", elinewidth=1.3, capsize=5, zorder=4)
+        ax.errorbar(p + 0.35, x.mean(), yerr=[[x.mean() - lo], [hi - x.mean()]],
+                    fmt="D", color="black", markersize=5.5, elinewidth=1.5,
+                    capsize=4, capthick=1.5, zorder=4)
 
     ax.set_xticks(pos)
-    ax.set_xticklabels([f"A: sem assistente (n = {len(a)})", f"B: com assistente (n = {len(b)})"])
-    ax.set_xlim(0.5, 2.7)
-    ax.set_ylim(bottom=0, top=max(a.max(), b.max()) * 1.08)
+    ax.set_xticklabels([f"A: sem assistente\n(n = {len(a)})", f"B: com assistente\n(n = {len(b)})"])
+    ax.set_xlim(0.5, 2.6)
+    ax.set_ylim(bottom=0)
     ax.set_ylabel("Defeitos por KLOC")
-    ax.set_title("Densidade de defeitos por grupo\n(losango = média com IC 95%)", fontsize=11)
+    ax.set_title("Densidade de defeitos por grupo", fontsize=11)
+    ax.text(0.5, 0.02, "Losango: média com IC 95%", transform=ax.transAxes,   # vão entre os grupos
+            ha="center", va="bottom", fontsize=7.5, color="#555555")
     ax.spines[["top", "right"]].set_visible(False)
-    ax.grid(axis="y", color="#DDDDDD", linewidth=0.7)
-    ax.set_axisbelow(True)
     fig.tight_layout()
 
     DIR_RESULTADOS.mkdir(parents=True, exist_ok=True)
     caminho = DIR_RESULTADOS / "figura1.png"
-    fig.savefig(caminho, dpi=300)
+    fig.savefig(caminho, dpi=300, bbox_inches="tight", pad_inches=0.03)
     plt.close(fig)
     out(f"Figura salva em {caminho.relative_to(RAIZ)} (300 dpi, semente {SEMENTE})")
 
@@ -429,6 +442,7 @@ def main():
 
     DIR_RESULTADOS.mkdir(parents=True, exist_ok=True)
     (DIR_RESULTADOS / "resultados.txt").write_text("\n".join(_linhas) + "\n", encoding="utf-8")
+    R["info"] = dict(INFO)
     print(f"\nResultados gravados em {(DIR_RESULTADOS / 'resultados.txt').relative_to(RAIZ)}")
     return R
 

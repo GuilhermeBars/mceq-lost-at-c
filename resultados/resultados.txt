@@ -27,6 +27,7 @@ Excluído 'Autopilot': 5 linhas -> restam 55 participantes
 Mapeamento: 'Control' -> A (sem assistente, n = 26); 'Assisted' -> B (com assistente, n = 29)
 histogram_data_study.csv: 58 linhas, colunas ['AUDIT ID', 'Study', 'Used in study', 'UG_PG', 'duration']
 Casamento UUID -> AUDIT ID: exato 55/55; após strip/minúsculas 55/55
+Participantes humanos registrados no estudo: 58; com código compilado na base: 55; sem código no arquivo: 3
 Conferência Group x Study (Active = com assistente):
   Study     Active  Deactive
   Group                     
@@ -117,6 +118,7 @@ Tipo III (contrastes soma-zero), para transparência:
 13. ANÁLISE DE PODER (sensibilidade)
 ========================================================================
 Menor d detectável com nA = 26, nB = 29, alpha = 0.05 bilateral, poder = 80%: d = 0.7707
+n por grupo (grupos iguais) para detectar d = 0,5 com o mesmo alpha e poder: 63.77 -> 64
 
 ========================================================================
 14. FIGURA 1
